@@ -6,7 +6,7 @@ from google import genai
 
 OPENALEX_URL = "https://api.openalex.org/works"
 POLITE_POOL_EMAIL = os.getenv("OPENALEX_EMAIL", "agent_assistant@okara_university.edu")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-3.5-flash-lite")
 
 
 def get_client():
