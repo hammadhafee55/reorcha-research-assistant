@@ -16,217 +16,389 @@ from research_backend import (
 LOGO_PATH = "assets/reorcha_logo.png"
 
 st.set_page_config(
-    page_title="ReOrcha — Research Intelligence Workspace",
-    page_icon="📘",
+    page_title="ReOrcha | Research Intelligence",
+    page_icon="assets/reorcha_logo.png" if os.path.exists(LOGO_PATH) else "📘",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# =====================================
-# CLEAN WHITE & ROYAL BLUE THEME
-# =====================================
+# ---------------------------------------------------------------------
+# DESIGN SYSTEM
+# ---------------------------------------------------------------------
 st.markdown(
     """
-<style>
-/* Global SaaS Canvas */
-.stApp {
-    background-color: #f7f9fc;
-    color: #0f1f3d;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+    <style>
+    :root {
+        --navy: #14243A;
+        --navy-2: #1D3553;
+        --blue: #315F9B;
+        --blue-hover: #254D80;
+        --blue-soft: #EAF1F9;
+        --ink: #243449;
+        --muted: #6B7A8D;
+        --line: #E2E8EF;
+        --canvas: #F4F6F9;
+        --surface: #FFFFFF;
+        --success: #287653;
+        --success-bg: #EAF5EF;
+        --warning: #956B25;
+        --warning-bg: #FBF5E8;
+    }
 
-.block-container {
-    max-width: 1440px;
-    padding-top: 1.2rem;
-    padding-bottom: 2rem;
-}
+    html, body, [class*="css"] {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                     Roboto, Helvetica, Arial, sans-serif;
+        color: var(--ink);
+    }
 
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background-color: #ffffff;
-    border-right: 1px solid #e2e8f0;
-}
+    .stApp {
+        background: var(--canvas);
+        color: var(--ink);
+    }
 
-/* Top Bar */
-.topbar {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 14px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
-}
+    [data-testid="stHeader"] {
+        background: rgba(244, 246, 249, 0.94);
+    }
 
-.topbar-title {
-    font-size: 20px;
-    font-weight: 750;
-    color: #0b1c3e;
-    margin: 0;
-}
+    .block-container {
+        max-width: 1480px;
+        padding-top: 1.45rem;
+        padding-bottom: 2.5rem;
+        padding-left: clamp(1rem, 3vw, 2.5rem);
+        padding-right: clamp(1rem, 3vw, 2.5rem);
+    }
 
-.topbar-sub {
-    font-size: 13px;
-    color: #5b6b84;
-    margin: 2px 0 0 0;
-}
+    section[data-testid="stSidebar"] {
+        background: #FFFFFF;
+        border-right: 1px solid var(--line);
+    }
 
-.status-pill {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-}
+    section[data-testid="stSidebar"] > div {
+        padding-top: 1.25rem;
+    }
 
-/* Metric Cards */
-.metric-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 18px 20px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-}
+    /* Brand */
+    .brand-fallback {
+        color: var(--navy);
+        font-size: 1.65rem;
+        font-weight: 780;
+        letter-spacing: -0.055em;
+        margin: 0;
+        line-height: 1.1;
+    }
 
-.metric-value {
-    font-size: 28px;
-    font-weight: 800;
-    color: #0b1c3e;
-    line-height: 1.15;
-}
+    .brand-caption {
+        color: var(--muted);
+        font-size: 0.73rem;
+        margin-top: 0.35rem;
+        letter-spacing: 0.025em;
+    }
 
-.metric-label {
-    font-size: 13px;
-    color: #64748b;
-    margin-top: 4px;
-    font-weight: 500;
-}
+    .eyebrow {
+        color: var(--blue);
+        font-size: 0.69rem;
+        font-weight: 750;
+        letter-spacing: 0.105em;
+        text-transform: uppercase;
+        margin: 0 0 0.45rem 0;
+    }
 
-/* Sidebar Pipeline Card */
-.pipeline-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-top: 10px;
-}
+    .page-title {
+        color: var(--navy);
+        font-size: clamp(1.45rem, 2.5vw, 2rem);
+        line-height: 1.2;
+        font-weight: 760;
+        letter-spacing: -0.045em;
+        margin: 0;
+    }
 
-.pipeline-title {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #334155;
-    margin-bottom: 8px;
-}
+    .page-description {
+        color: var(--muted);
+        font-size: 0.91rem;
+        line-height: 1.55;
+        margin-top: 0.45rem;
+        max-width: 760px;
+    }
 
-.pipeline-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #1e293b;
-    padding: 4px 0;
-}
+    .top-header {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 1.25rem 1.45rem;
+        margin-bottom: 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 8px rgba(20, 36, 58, 0.025);
+    }
 
-.dot-done {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #2563eb;
-    display: inline-block;
-}
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.48rem;
+        white-space: nowrap;
+        border: 1px solid #D9E5F2;
+        background: #F3F7FC;
+        color: var(--blue);
+        padding: 0.48rem 0.78rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
 
-.dot-pending {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #cbd5e1;
-    display: inline-block;
-}
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        background: #3A8A67;
+        border-radius: 50%;
+        display: inline-block;
+    }
 
-/* Creator Card in Sidebar */
-.creator-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: #1e293b;
-    line-height: 1.65;
-}
+    .status-dot.off {
+        background: #B77935;
+    }
 
-.creator-role {
-    font-size: 11.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #1d4ed8;
-    margin-bottom: 4px;
-}
+    /* Metrics */
+    .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 1rem 1.1rem;
+        min-height: 106px;
+        box-shadow: 0 2px 8px rgba(20, 36, 58, 0.025);
+    }
 
-/* Primary Buttons */
-.stButton > button[kind="primary"] {
-    background-color: #2563eb;
-    border: 1px solid #2563eb;
-    color: #ffffff;
-    border-radius: 10px;
-    font-weight: 600;
-}
+    .metric-label {
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-bottom: 0.55rem;
+    }
 
-.stButton > button[kind="primary"]:hover {
-    background-color: #1d4ed8;
-    border-color: #1d4ed8;
-}
+    .metric-value {
+        color: var(--navy);
+        font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+        font-weight: 780;
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        overflow-wrap: anywhere;
+    }
 
-/* Secondary / Download Buttons */
-.stButton > button,
-.stDownloadButton > button {
-    border-radius: 10px;
-    font-weight: 600;
-    border: 1px solid #cbd5e1;
-}
+    .section-heading {
+        color: var(--navy);
+        font-size: 1.12rem;
+        font-weight: 730;
+        letter-spacing: -0.025em;
+        margin: 0 0 0.25rem 0;
+    }
 
-/* Tabs Styling */
-button[data-baseweb="tab"] {
-    font-weight: 600;
-    color: #475569;
-    padding: 10px 18px;
-    border-radius: 10px 10px 0 0;
-}
+    .section-subtitle {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin: 0 0 0.9rem 0;
+        line-height: 1.5;
+    }
 
-button[data-baseweb="tab"][aria-selected="true"] {
-    color: #ffffff !important;
-    background-color: #2563eb !important;
-    border-radius: 10px !important;
-}
+    .content-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 1.15rem 1.3rem;
+        margin: 0.65rem 0 1rem 0;
+        box-shadow: 0 2px 8px rgba(20, 36, 58, 0.025);
+    }
 
-/* Content Card */
-.report-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 24px 28px;
-    margin-top: 10px;
-}
+    .pipeline-card {
+        background: #F8FAFC;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 0.9rem 0.95rem;
+        margin-top: 0.55rem;
+    }
 
-.footer-text {
-    text-align: center;
-    font-size: 12.5px;
-    color: #64748b;
-    padding: 10px 0 4px 0;
-}
-</style>
-""",
+    .pipeline-heading {
+        color: var(--navy);
+        font-size: 0.69rem;
+        font-weight: 780;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin-bottom: 0.55rem;
+    }
+
+    .pipeline-row {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: #405166;
+        font-size: 0.77rem;
+        padding: 0.31rem 0;
+        line-height: 1.35;
+    }
+
+    .pipeline-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex: 0 0 8px;
+        background: #C8D1DC;
+    }
+
+    .pipeline-dot.done {
+        background: #3A8A67;
+        box-shadow: 0 0 0 3px #E5F1EA;
+    }
+
+    .creator-card {
+        background: #F8FAFC;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.9rem;
+        color: #405166;
+        font-size: 0.8rem;
+        line-height: 1.75;
+    }
+
+    .creator-label {
+        color: var(--blue);
+        font-size: 0.66rem;
+        font-weight: 780;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin: 0.1rem 0 0.25rem 0;
+    }
+
+    .footer {
+        color: #8793A2;
+        text-align: center;
+        font-size: 0.73rem;
+        padding: 1.2rem 0 0.2rem 0;
+    }
+
+    /* Streamlit controls */
+    .stButton > button,
+    .stDownloadButton > button {
+        border-radius: 8px;
+        min-height: 2.55rem;
+        font-weight: 650;
+        font-size: 0.83rem;
+        border: 1px solid #D5DEE8;
+        transition: background 0.15s ease, border 0.15s ease;
+    }
+
+    .stButton > button[kind="primary"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #FFFFFF;
+    }
+
+    .stButton > button[kind="primary"]:hover {
+        background: var(--blue-hover);
+        border-color: var(--blue-hover);
+        color: #FFFFFF;
+    }
+
+    .stDownloadButton > button:hover,
+    .stButton > button:not([kind="primary"]):hover {
+        border-color: #9CB2CB;
+        color: var(--navy);
+        background: #F7FAFD;
+    }
+
+    .stTextArea textarea,
+    .stTextInput input,
+    [data-baseweb="select"] > div {
+        border-radius: 8px !important;
+        border-color: #D5DEE8 !important;
+        background: #FFFFFF !important;
+    }
+
+    div[data-testid="stDataFrame"] {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    button[data-baseweb="tab"] {
+        color: #65758A;
+        font-size: 0.83rem;
+        font-weight: 650;
+        padding: 0.7rem 1rem;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--blue) !important;
+        border-bottom-color: var(--blue) !important;
+    }
+
+    div[data-testid="stAlert"] {
+        border-radius: 9px;
+    }
+
+    div[data-testid="stExpander"] {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #FFFFFF;
+    }
+
+    hr {
+        border-color: var(--line);
+    }
+
+    /* Responsive layout */
+    @media (max-width: 760px) {
+        .block-container {
+            padding-top: 0.8rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+
+        .top-header {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 1rem;
+            border-radius: 11px;
+        }
+
+        .status {
+            white-space: normal;
+        }
+
+        .metric-card {
+            min-height: 88px;
+            padding: 0.8rem;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+        }
+
+        .metric-value {
+            font-size: 1.4rem;
+        }
+
+        .content-card {
+            padding: 0.9rem;
+        }
+
+        button[data-baseweb="tab"] {
+            padding: 0.55rem 0.65rem;
+            font-size: 0.74rem;
+        }
+
+        section[data-testid="stSidebar"] {
+            min-width: 0;
+        }
+    }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
-# =====================================
-# SESSION STATE
-# =====================================
+# ---------------------------------------------------------------------
+# SESSION STATE — SAME WORKFLOW AND KEYS AS THE EXISTING APP
+# ---------------------------------------------------------------------
 defaults = {
     "papers": [],
     "topic": "",
@@ -240,64 +412,90 @@ for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-# =====================================
+
+def _dot(done: bool) -> str:
+    return "done" if done else ""
+
+
+def render_result(content: str) -> None:
+    """Render generated agent output inside the standard report surface."""
+    st.markdown('<div class="content-card">', unsafe_allow_html=True)
+    st.markdown(content)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+def make_safe_filename(topic: str) -> str:
+    slug = "".join(
+        ch if ch.isalnum() or ch in ("-", "_") else "_"
+        for ch in (topic or "ReOrcha_Research_Report")
+    ).strip("_")
+    return slug or "ReOrcha_Research_Report"
+
+
+# ---------------------------------------------------------------------
 # SIDEBAR
-# =====================================
+# ---------------------------------------------------------------------
 with st.sidebar:
     if os.path.exists(LOGO_PATH):
         st.image(LOGO_PATH, use_container_width=True)
     else:
         st.markdown(
-            "<h2 style='color:#0b1c3e;margin-bottom:0;'>ReOrcha</h2>"
-            "<p style='color:#64748b;font-size:12px;margin-top:2px;'>"
-            "Autonomous Research Intelligence Workspace</p>",
+            '<p class="brand-fallback">ReOrcha</p>'
+            '<p class="brand-caption">RESEARCH INTELLIGENCE WORKSPACE</p>',
             unsafe_allow_html=True,
         )
 
     st.divider()
+    st.markdown('<p class="eyebrow">Workspace setup</p>', unsafe_allow_html=True)
 
     if not os.environ.get("GEMINI_API_KEY"):
         user_key = st.text_input(
-            "Gemini API Key",
+            "Gemini API key",
             type="password",
-            help="Or set GEMINI_API_KEY in Hugging Face Space Secrets.",
+            help="Alternatively, set GEMINI_API_KEY in your Hugging Face Space Secrets.",
+            placeholder="Enter your API key",
         )
         if user_key:
             os.environ["GEMINI_API_KEY"] = user_key.strip()
 
-    st.markdown("**RESEARCH WORKSPACE**")
-
     topic = st.text_area(
-        "Research Topic",
+        "Research topic",
         value=st.session_state.topic,
-        placeholder="e.g., Explainable Artificial Intelligence in Healthcare",
-        height=95,
+        placeholder="e.g. Explainable AI in healthcare",
+        height=100,
     )
 
-    paper_limit = st.slider("Paper Limit", 10, 50, 20)
+    paper_limit = st.slider("Maximum papers to retrieve", 10, 50, 20)
 
-    if st.button("Discover Literature", type="primary", use_container_width=True):
-        try:
-            with st.spinner("Searching OpenAlex Polite Pool..."):
-                papers = search_research_papers(topic, paper_limit)
+    if st.button(
+        "Discover literature",
+        type="primary",
+        use_container_width=True,
+    ):
+        if not topic.strip():
+            st.warning("Please enter a research topic first.")
+        elif not os.environ.get("GEMINI_API_KEY"):
+            st.warning("Add your Gemini API key to run the research agents.")
+        else:
+            try:
+                with st.spinner("Searching OpenAlex for relevant publications..."):
+                    papers = search_research_papers(topic.strip(), paper_limit)
 
-            st.session_state.topic = topic.strip()
-            st.session_state.papers = papers
-            st.session_state.literature = ""
-            st.session_state.evolution = ""
-            st.session_state.monitor = None
-            st.session_state.gaps = ""
-            st.session_state.report = ""
+                st.session_state.topic = topic.strip()
+                st.session_state.papers = papers
+                st.session_state.literature = ""
+                st.session_state.evolution = ""
+                st.session_state.monitor = None
+                st.session_state.gaps = ""
+                st.session_state.report = ""
 
-            if not papers:
-                st.warning("No papers found for this topic.")
-            else:
-                st.success(f"{len(papers)} papers retrieved.")
-        except Exception as e:
-            st.error(str(e))
-
-    def _dot(done: bool) -> str:
-        return "dot-done" if done else "dot-pending"
+                if not papers:
+                    st.warning("No papers were found. Try a broader research topic.")
+                else:
+                    st.success(f"{len(papers)} papers retrieved successfully.")
+                    st.rerun()
+            except Exception as e:
+                st.error(f"Literature search failed: {e}")
 
     lit_done = bool(st.session_state.literature)
     evo_done = bool(st.session_state.evolution)
@@ -307,96 +505,83 @@ with st.sidebar:
 
     st.markdown(
         f"""
-        <div class="pipeline-box">
-            <div class="pipeline-title">Multi-Agent Pipeline</div>
-            <div class="pipeline-item">
-                <span class="{_dot(lit_done)}"></span>
-                <span>Literature Discovery Agent</span>
-            </div>
-            <div class="pipeline-item">
-                <span class="{_dot(evo_done)}"></span>
-                <span>Evolution Tracker Agent</span>
-            </div>
-            <div class="pipeline-item">
-                <span class="{_dot(mon_done)}"></span>
-                <span>Research Monitor Agent</span>
-            </div>
-            <div class="pipeline-item">
-                <span class="{_dot(gap_done)}"></span>
-                <span>Gap Assessment Agent</span>
-            </div>
-            <div class="pipeline-item">
-                <span class="{_dot(rep_done)}"></span>
-                <span>Report Generation Agent</span>
-            </div>
+        <div class="pipeline-card">
+            <div class="pipeline-heading">Research workflow</div>
+            <div class="pipeline-row"><span class="pipeline-dot {_dot(lit_done)}"></span>Literature Discovery</div>
+            <div class="pipeline-row"><span class="pipeline-dot {_dot(evo_done)}"></span>Research Evolution</div>
+            <div class="pipeline-row"><span class="pipeline-dot {_dot(mon_done)}"></span>Publication Monitoring</div>
+            <div class="pipeline-row"><span class="pipeline-dot {_dot(gap_done)}"></span>Research Gap Assessment</div>
+            <div class="pipeline-row"><span class="pipeline-dot {_dot(rep_done)}"></span>Report Generation</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     st.divider()
-
-    with st.expander("About Creators", expanded=False):
+    with st.expander("Project information", expanded=False):
         st.markdown(
             """
             <div class="creator-card">
-                <div class="creator-role">Creators</div>
-                <div>• Muhammad Hammad Hafeez</div>
-                <div>• Muhammad Ali Raza</div>
-                <div>• Muhammad Aqeel</div>
-                <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;">
-                <div class="creator-role">Supervised By</div>
-                <div><strong>Dr. Javed Rashid</strong></div>
-                <div style="color:#475569;font-size:12.5px;">
-                    Associate Professor<br>
-                    University of Okara
-                </div>
+                <div class="creator-label">Developed by</div>
+                <div>Muhammad Hammad Hafeez</div>
+                <div>Muhammad Ali Raza</div>
+                <div>Muhammad Aqeel</div>
+                <hr>
+                <div class="creator-label">Academic supervisor</div>
+                <strong>Dr. Javed Rashid</strong><br>
+                Associate Professor<br>
+                University of Okara
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-# =====================================
-# TOP BAR HEADER
-# =====================================
-active_status = (
-    "Gemini Active"
-    if os.environ.get("GEMINI_API_KEY")
-    else "Add GEMINI_API_KEY"
-)
+# ---------------------------------------------------------------------
+# MAIN HEADER
+# ---------------------------------------------------------------------
+api_active = bool(os.environ.get("GEMINI_API_KEY"))
+status_dot_class = "" if api_active else "off"
+status_label = "Gemini API configured" if api_active else "Gemini API key required"
 
 st.markdown(
     f"""
-<div class="topbar">
-    <div>
-        <p class="topbar-title">Research Intelligence Workspace</p>
-        <p class="topbar-sub">
-            Agentic AI-Based Autonomous Research Assistant &nbsp;|&nbsp;
-            Discover, Track, Monitor &amp; Assess
-        </p>
+    <div class="top-header">
+        <div>
+            <p class="eyebrow">ReOrcha / Research workspace</p>
+            <h1 class="page-title">Research Intelligence</h1>
+            <p class="page-description">
+                A structured workspace to discover academic literature,
+                examine research evolution, monitor new publications and
+                assess potential research opportunities.
+            </p>
+        </div>
+        <div class="status">
+            <span class="status-dot {status_dot_class}"></span>
+            {status_label}
+        </div>
     </div>
-    <div class="status-pill">● {active_status}</div>
-</div>
-""",
+    """,
     unsafe_allow_html=True,
 )
 
 papers = st.session_state.papers
 current_topic = st.session_state.topic
 
-# =====================================
-# DASHBOARD METRICS
-# =====================================
+# ---------------------------------------------------------------------
+# OVERVIEW METRICS
+# ---------------------------------------------------------------------
 if papers:
-    years = [p["year"] for p in papers if p["year"]]
-    year_range = f"{min(years)}–{max(years)}" if years else "N/A"
+    years = [p.get("year") for p in papers if p.get("year")]
+    citations = sum((p.get("citations") or 0) for p in papers)
+    abstracts = sum(bool(p.get("abstract")) for p in papers)
+    year_range = f"{min(years)}–{max(years)}" if years else "Not available"
 
-    c1, c2, c3, c4 = st.columns(4)
+    metric_cols = st.columns(4)
     metrics = [
-        (c1, f"{len(papers)}", "Research Papers"),
-        (c2, f"{len(set(years))}", f"Publication Years ({year_range})"),
-        (c3, f"{sum(p['citations'] for p in papers):,}", "Total Citations"),
-        (c4, f"{sum(bool(p['abstract']) for p in papers)}", "Available Abstracts"),
+        (metric_cols[0], f"{len(papers):,}", "Papers retrieved"),
+        (metric_cols[1], f"{len(set(years)):,}", f"Publication years · {year_range}"),
+        (metric_cols[2], f"{citations:,}", "Total citations"),
+        (metric_cols[3], f"{abstracts:,}", "Abstracts available"),
     ]
 
     for col, value, label in metrics:
@@ -404,206 +589,266 @@ if papers:
             st.markdown(
                 f"""
                 <div class="metric-card">
-                    <div class="metric-value">{value}</div>
                     <div class="metric-label">{label}</div>
+                    <div class="metric-value">{value}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
     st.write("")
 
-# =====================================
-# APPLICATION TABS
-# =====================================
-tabs = st.tabs([
-    "Literature Library",
-    "Evolution Tracker",
-    "Research Monitor",
-    "Gap Assessment",
-    "Final Report",
-])
+# ---------------------------------------------------------------------
+# APPLICATION NAVIGATION
+# ---------------------------------------------------------------------
+tabs = st.tabs(
+    [
+        "Literature Library",
+        "Evolution Tracker",
+        "Research Monitor",
+        "Gap Assessment",
+        "Final Report",
+    ]
+)
 
-# =====================================
-# TAB 1: LITERATURE LIBRARY
-# =====================================
+# ---------------------------------------------------------------------
+# TAB 1 — LITERATURE LIBRARY
+# ---------------------------------------------------------------------
 with tabs[0]:
-    st.subheader("Literature Discovery")
+    st.markdown('<p class="section-heading">Literature library</p>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="section-subtitle">Review retrieved publications and run the literature analysis agent.</p>',
+        unsafe_allow_html=True,
+    )
 
     if papers:
-        df = pd.DataFrame([
-            {
-                "Title": p["title"],
-                "Year": p["year"],
-                "Authors": p["authors"],
-                "Citations": p["citations"],
-                "Venue": p["venue"],
-            }
-            for p in papers
-        ])
+        df = pd.DataFrame(
+            [
+                {
+                    "Title": p.get("title", ""),
+                    "Year": p.get("year", ""),
+                    "Authors": p.get("authors", ""),
+                    "Citations": p.get("citations", 0),
+                    "Venue": p.get("venue", ""),
+                }
+                for p in papers
+            ]
+        )
 
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(
+            df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Title": st.column_config.TextColumn("Title", width="large"),
+                "Authors": st.column_config.TextColumn("Authors", width="medium"),
+                "Venue": st.column_config.TextColumn("Publication venue", width="medium"),
+            },
+        )
 
-        col_dl, col_run = st.columns([1, 1])
-        with col_dl:
+        col_download, col_agent = st.columns(2)
+        with col_download:
             st.download_button(
-                "Download Paper Library CSV",
+                "Download paper library (CSV)",
                 df.to_csv(index=False),
                 "research_papers.csv",
                 "text/csv",
                 use_container_width=True,
             )
-        with col_run:
+        with col_agent:
             if st.button(
-                "Run Literature Agent",
+                "Run literature analysis",
                 key="literature_button",
                 type="primary",
                 use_container_width=True,
             ):
                 try:
-                    with st.spinner("Analyzing literature..."):
+                    with st.spinner("Analyzing the retrieved literature..."):
                         st.session_state.literature = literature_discovery_agent(
                             current_topic, papers
                         )
-                        st.rerun()
+                    st.rerun()
                 except Exception as e:
-                    st.error(str(e))
+                    st.error(f"Literature analysis failed: {e}")
 
-        with st.expander("View paper abstracts"):
-            for p in papers:
-                st.markdown(f"#### {p['title']}")
-                st.write(p["abstract"] or "Abstract unavailable.")
-                st.markdown(f"[Open publication]({p['url']})")
+        with st.expander("Browse paper abstracts and publication links"):
+            for index, paper in enumerate(papers, start=1):
+                st.markdown(f"**{index}. {paper.get('title', 'Untitled paper')}**")
+                st.caption(
+                    f"{paper.get('year') or 'Year unavailable'} · "
+                    f"{paper.get('authors') or 'Authors unavailable'}"
+                )
+                st.write(paper.get("abstract") or "Abstract unavailable.")
+                if paper.get("url"):
+                    st.markdown(f"[View publication]({paper['url']})")
                 st.divider()
 
         if st.session_state.literature:
-            st.markdown('<div class="report-card">', unsafe_allow_html=True)
-            st.markdown(st.session_state.literature)
-            st.markdown("</div>", unsafe_allow_html=True)
+            render_result(st.session_state.literature)
     else:
         st.info(
-            "Enter a research topic in the sidebar and click **Discover"
-            " Literature** to begin."
+            "Your literature library is empty. Enter a research topic in the "
+            "sidebar and select **Discover literature** to retrieve publications."
         )
 
-# =====================================
-# TAB 2: EVOLUTION TRACKER
-# =====================================
+# ---------------------------------------------------------------------
+# TAB 2 — RESEARCH EVOLUTION
+# ---------------------------------------------------------------------
 with tabs[1]:
-    st.subheader("Research Evolution Tracker")
+    st.markdown('<p class="section-heading">Research evolution tracker</p>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="section-subtitle">Explore publication activity over time and generate an AI-assisted evolution analysis.</p>',
+        unsafe_allow_html=True,
+    )
 
     if papers:
-        year_data = pd.DataFrame([{"Year": p["year"]} for p in papers if p["year"]])
+        year_data = pd.DataFrame(
+            [{"Year": p.get("year")} for p in papers if p.get("year")]
+        )
 
         if not year_data.empty:
             year_counts = (
-                year_data.groupby("Year").size().reset_index(name="Papers")
+                year_data.groupby("Year")
+                .size()
+                .reset_index(name="Publications")
+                .sort_values("Year")
             )
+
             fig = px.bar(
                 year_counts,
                 x="Year",
-                y="Papers",
-                title="Publication Timeline",
-                color_discrete_sequence=["#2563eb"],
+                y="Publications",
+                title="Publication activity by year",
+                color_discrete_sequence=["#315F9B"],
             )
             fig.update_layout(
-                plot_bgcolor="#ffffff",
-                paper_bgcolor="#ffffff",
-                margin=dict(l=20, r=20, t=45, b=20),
+                plot_bgcolor="#FFFFFF",
+                paper_bgcolor="#FFFFFF",
+                font=dict(family="Inter, Arial, sans-serif", color="#405166"),
+                title_font=dict(size=16, color="#14243A"),
+                margin=dict(l=15, r=15, t=55, b=15),
+                xaxis=dict(showgrid=False, title="Publication year"),
+                yaxis=dict(showgrid=True, gridcolor="#E9EEF3", title="Number of papers"),
+                bargap=0.32,
             )
             st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Publication years are not available for the retrieved papers.")
 
-        if st.button("Generate Evolution Analysis", type="primary"):
+        if st.button("Generate evolution analysis", type="primary"):
             try:
-                with st.spinner("Tracking research evolution..."):
+                with st.spinner("Examining how the research area has evolved..."):
                     st.session_state.evolution = research_evolution_agent(
                         current_topic, papers
                     )
-                    st.rerun()
+                st.rerun()
             except Exception as e:
-                st.error(str(e))
+                st.error(f"Evolution analysis failed: {e}")
 
         if st.session_state.evolution:
-            st.markdown('<div class="report-card">', unsafe_allow_html=True)
-            st.markdown(st.session_state.evolution)
-            st.markdown("</div>", unsafe_allow_html=True)
+            render_result(st.session_state.evolution)
     else:
-        st.info("Retrieve literature first.")
+        st.info("Retrieve research papers first to explore the evolution of a topic.")
 
-# =====================================
-# TAB 3: RESEARCH MONITOR
-# =====================================
+# ---------------------------------------------------------------------
+# TAB 3 — RESEARCH MONITOR
+# ---------------------------------------------------------------------
 with tabs[2]:
-    st.subheader("Research Monitoring")
+    st.markdown('<p class="section-heading">Research monitoring</p>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="section-subtitle">Check for recently published work related to your selected research topic.</p>',
+        unsafe_allow_html=True,
+    )
 
-    days = st.selectbox("Monitoring period (days)", [30, 90, 180, 365], index=2)
+    days = st.selectbox(
+        "Publication monitoring period",
+        [30, 90, 180, 365],
+        index=2,
+        format_func=lambda value: f"Last {value} days",
+    )
 
-    if st.button("Check New Publications", type="primary"):
+    if st.button("Check new publications", type="primary"):
         if not papers:
             st.warning("Retrieve literature first.")
         else:
             try:
-                with st.spinner("Monitoring recent publications..."):
+                with st.spinner("Checking for recent publications..."):
                     st.session_state.monitor = research_monitoring_agent(
                         current_topic, papers, days
                     )
-                    st.rerun()
+                st.rerun()
             except Exception as e:
-                st.error(str(e))
+                st.error(f"Research monitoring failed: {e}")
 
     if st.session_state.monitor:
         result = st.session_state.monitor
-        st.success(f"{len(result['new_papers'])} new records found.")
+        new_papers = result.get("new_papers", [])
 
-        st.markdown('<div class="report-card">', unsafe_allow_html=True)
-        st.markdown(result["analysis"])
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.success(f"{len(new_papers)} new records found.")
+        if result.get("analysis"):
+            render_result(result["analysis"])
 
-        if result["new_papers"]:
-            st.markdown("#### Newly Retrieved Papers")
-            for paper in result["new_papers"]:
-                st.markdown(
-                    f"- **{paper['title']}** ({paper['year']}) — [Open"
-                    f" publication]({paper['url']})"
-                )
+        if new_papers:
+            st.markdown("#### Recently retrieved publications")
+            for paper in new_papers:
+                title = paper.get("title", "Untitled paper")
+                year = paper.get("year") or "Year unavailable"
+                url = paper.get("url")
+                if url:
+                    st.markdown(f"- **{title}** ({year}) — [View publication]({url})")
+                else:
+                    st.markdown(f"- **{title}** ({year})")
+        else:
+            st.info("No additional records were returned for this monitoring period.")
 
-# =====================================
-# TAB 4: GAP ASSESSMENT
-# =====================================
+# ---------------------------------------------------------------------
+# TAB 4 — GAP ASSESSMENT
+# ---------------------------------------------------------------------
 with tabs[3]:
-    st.subheader("Research Gap Assessment")
-    st.warning(
-        "Potential research gaps are analytical suggestions, not proof of"
-        " absolute novelty."
+    st.markdown('<p class="section-heading">Research gap assessment</p>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="section-subtitle">Identify potential underexplored areas from the retrieved research literature.</p>',
+        unsafe_allow_html=True,
     )
 
-    if st.button("Analyze Research Gaps", type="primary"):
+    st.warning(
+        "Research gaps generated by this system are analytical suggestions. "
+        "They should be validated through further literature review and expert assessment."
+    )
+
+    if st.button("Analyze potential research gaps", type="primary"):
         if not papers:
             st.warning("Retrieve literature first.")
         else:
             try:
-                with st.spinner("Assessing research gaps..."):
-                    st.session_state.gaps = research_gap_agent(current_topic, papers)
-                    st.rerun()
+                with st.spinner("Assessing patterns and potential gaps in the literature..."):
+                    st.session_state.gaps = research_gap_agent(
+                        current_topic, papers
+                    )
+                st.rerun()
             except Exception as e:
-                st.error(str(e))
+                st.error(f"Gap assessment failed: {e}")
 
     if st.session_state.gaps:
-        st.markdown('<div class="report-card">', unsafe_allow_html=True)
-        st.markdown(st.session_state.gaps)
-        st.markdown("</div>", unsafe_allow_html=True)
+        render_result(st.session_state.gaps)
+    elif papers:
+        st.info("Run the gap assessment to generate potential research directions.")
 
-# =====================================
-# TAB 5: FINAL REPORT
-# =====================================
+# ---------------------------------------------------------------------
+# TAB 5 — FINAL REPORT
+# ---------------------------------------------------------------------
 with tabs[4]:
-    st.subheader("Research Intelligence Report")
+    st.markdown('<p class="section-heading">Research intelligence report</p>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="section-subtitle">Combine the available agent outputs into a consolidated research report.</p>',
+        unsafe_allow_html=True,
+    )
 
-    if st.button("Generate Complete Report", type="primary"):
+    if st.button("Generate complete report", type="primary"):
         if not papers:
-            st.warning("Retrieve papers first.")
+            st.warning("Retrieve research papers first.")
         else:
             try:
-                with st.spinner("Compiling academic report..."):
+                with st.spinner("Compiling the research intelligence report..."):
                     st.session_state.report = research_report_agent(
                         current_topic,
                         papers,
@@ -614,75 +859,83 @@ with tabs[4]:
                         ),
                         st.session_state.gaps or "Not generated.",
                     )
-                    st.rerun()
+                st.rerun()
             except Exception as e:
-                st.error(str(e))
+                st.error(f"Report generation failed: {e}")
 
     if st.session_state.report:
-        safe_slug = (
-            "".join(
-                ch if ch.isalnum() or ch in ("-", "_") else "_"
-                for ch in (current_topic or "ReOrcha_Research_Report")
-            ).strip("_")
-            or "ReOrcha_Research_Report"
-        )
+        safe_slug = make_safe_filename(current_topic)
 
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            docx_bytes = build_docx_bytes(current_topic, st.session_state.report)
+        col_word, col_pdf, col_md, col_csv = st.columns(4)
+
+        with col_word:
+            docx_bytes = build_docx_bytes(
+                current_topic, st.session_state.report
+            )
             st.download_button(
-                "Download Word (.docx)",
+                "Download Word",
                 docx_bytes,
                 f"{safe_slug}.docx",
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 use_container_width=True,
             )
-        with col2:
-            pdf_bytes = build_pdf_bytes(current_topic, st.session_state.report)
+
+        with col_pdf:
+            pdf_bytes = build_pdf_bytes(
+                current_topic, st.session_state.report
+            )
             st.download_button(
-                "Download PDF (.pdf)",
+                "Download PDF",
                 pdf_bytes,
                 f"{safe_slug}.pdf",
                 "application/pdf",
                 use_container_width=True,
             )
-        with col3:
+
+        with col_md:
             st.download_button(
-                "Download Markdown (.md)",
+                "Download Markdown",
                 st.session_state.report,
                 f"{safe_slug}.md",
                 "text/markdown",
                 use_container_width=True,
             )
-        with col4:
-            csv_df = pd.DataFrame([
-                {
-                    "Title": p["title"],
-                    "Year": p["year"],
-                    "Authors": p["authors"],
-                    "Citations": p["citations"],
-                    "URL": p["url"],
-                }
-                for p in papers
-            ])
+
+        with col_csv:
+            csv_df = pd.DataFrame(
+                [
+                    {
+                        "Title": p.get("title", ""),
+                        "Year": p.get("year", ""),
+                        "Authors": p.get("authors", ""),
+                        "Citations": p.get("citations", 0),
+                        "URL": p.get("url", ""),
+                    }
+                    for p in papers
+                ]
+            )
             st.download_button(
-                "Download Paper CSV",
+                "Download paper CSV",
                 csv_df.to_csv(index=False),
                 f"{safe_slug}_papers.csv",
                 "text/csv",
                 use_container_width=True,
             )
 
-        st.markdown('<div class="report-card">', unsafe_allow_html=True)
-        st.markdown(st.session_state.report)
-        st.markdown("</div>", unsafe_allow_html=True)
+        render_result(st.session_state.report)
+    elif papers:
+        st.info(
+            "Generate the complete report when you are ready. Any agent sections "
+            "you have not run will be marked as not generated in the report input."
+        )
+    else:
+        st.info("Retrieve literature before generating a research report.")
 
-# =====================================
+# ---------------------------------------------------------------------
 # FOOTER
-# =====================================
+# ---------------------------------------------------------------------
 st.divider()
 st.markdown(
-    '<div class="footer-text">ReOrcha &nbsp;|&nbsp; Agentic AI Research'
-    " Intelligence Workspace</div>",
+    '<div class="footer">ReOrcha · Research Intelligence Workspace</div>',
     unsafe_allow_html=True,
 )
