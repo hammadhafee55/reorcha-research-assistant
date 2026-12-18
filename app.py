@@ -118,13 +118,6 @@ st.markdown(
       color: #94a3b8;
       margin: 18px 0 7px;
     }
-    .sb-label span {
-      text-transform: none;
-      letter-spacing: 0;
-      font-weight: 400;
-      color: #64748b;
-      margin-left: 4px;
-    }
 
     section[data-testid="stSidebar"] .stTextInput input,
     section[data-testid="stSidebar"] .stTextArea textarea,
@@ -270,12 +263,6 @@ st.markdown(
       border-top: 1px solid var(--navy-line);
       margin: 24px 0 14px;
     }
-    .sb-note {
-      font-size: 11.5px;
-      line-height: 1.55;
-      color: #94a3b8 !important;
-      margin-top: 8px;
-    }
     .sb-step {
       font-size: 12.5px;
       color: #cbd5e1;
@@ -350,7 +337,7 @@ def run_search(query_topic: str, limit: int):
         st.error(f"Literature search failed: {exc}")
 
 
-# Sync secrets to environment without exposing provider branding
+# Load API key from Streamlit secrets into environment silently
 if not os.environ.get("GEMINI_API_KEY") and "GEMINI_API_KEY" in st.secrets:
     os.environ["GEMINI_API_KEY"] = str(st.secrets["GEMINI_API_KEY"]).strip()
 
@@ -383,27 +370,17 @@ with st.sidebar:
     if st.button("Search papers", type="primary", use_container_width=True):
         run_search(topic_input, paper_limit)
 
-    st.markdown('<hr class="sb-divider">', unsafe_allow_html=True)
-
-    st.markdown('<div class="sb-label">Workspace Key <span>optional</span></div>', unsafe_allow_html=True)
     if not os.environ.get("GEMINI_API_KEY"):
+        st.markdown('<hr class="sb-divider">', unsafe_allow_html=True)
+        st.markdown('<div class="sb-label">API Key</div>', unsafe_allow_html=True)
         user_key = st.text_input(
-            "Workspace Key",
+            "API Key",
             type="password",
             placeholder="Paste your key",
             label_visibility="collapsed",
         )
         if user_key.strip():
             os.environ["GEMINI_API_KEY"] = user_key.strip()
-            st.success("Key active for this session.")
-    else:
-        st.caption("Configured via deployment secrets.")
-
-    st.markdown(
-        '<div class="sb-note">Needed for Evolution summaries, Gaps and the Report. '
-        'Kept in this tab only, never stored.</div>',
-        unsafe_allow_html=True,
-    )
 
     st.markdown('<hr class="sb-divider">', unsafe_allow_html=True)
     st.markdown('<div class="sb-label">Pipeline Progress</div>', unsafe_allow_html=True)
@@ -445,8 +422,8 @@ if papers:
     for col, num, lbl in [
         (c1, str(len(papers)), "Papers retrieved"),
         (c2, f"{min(years)}–{max(years)}" if years else "N/A", "Publication span"),
-        (f"{citations:,}", "Total citations"),
-        (str(abstracts), "Abstracts available"),
+        (c3, f"{citations:,}", "Total citations"),
+        (c4, str(abstracts), "Abstracts available"),
     ]:
         with col:
             st.markdown(
