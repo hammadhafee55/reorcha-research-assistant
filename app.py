@@ -16,11 +16,6 @@ from research_backend import (
     search_research_papers,
 )
 
-# -----------------------------------------------------------------------------
-# ReOrcha UI — Futuristic Editorial Dark-Glass Refresh
-# Backend imports, function signatures, session-state keys and agent workflows
-# remain compatible with the existing app.
-# -----------------------------------------------------------------------------
 LOGO_PATH = "assets/reorcha_logo.png"
 
 st.set_page_config(
@@ -33,52 +28,49 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
     :root {
-      --bg-0: #060913;
-      --bg-1: #0c1222;
-      --surface: rgba(15, 23, 42, 0.72);
-      --surface-strong: #10182b;
-      --surface-hover: rgba(24, 36, 64, 0.88);
-      --line: rgba(148, 163, 184, 0.16);
-      --line-glow: rgba(56, 189, 248, 0.42);
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --accent-1: #4f7cff;
-      --accent-2: #22d3ee;
-      --accent-3: #a855f7;
-      --ok: #34d399;
+      --bg: #f2f5fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #52607a;
+      --line: #dbe3f0;
+      --cobalt: #2563eb;
+      --indigo: #4f46e5;
+      --cyan: #06b6d4;
+      --violet: #7c3aed;
+      --mint: #059669;
     }
 
-    @keyframes auroraDrift {
+    @keyframes meshShift {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
 
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
-      70% { box-shadow: 0 0 0 9px rgba(34, 211, 238, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
     }
 
-    @keyframes borderSweep {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .stApp {
       background:
-        radial-gradient(circle at 12% 10%, rgba(79, 124, 255, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.13), transparent 34%),
-        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.12), transparent 42%),
-        var(--bg-0);
+        radial-gradient(900px 420px at 8% -4%, rgba(37, 99, 235, 0.14), transparent 60%),
+        radial-gradient(760px 380px at 95% 4%, rgba(6, 182, 212, 0.14), transparent 58%),
+        radial-gradient(700px 420px at 55% 100%, rgba(124, 58, 237, 0.10), transparent 60%),
+        var(--bg);
       color: var(--ink);
     }
 
@@ -95,389 +87,348 @@ st.markdown(
 
     .block-container {
       max-width: 1440px;
-      padding: 1.9rem 2.5rem 2.4rem;
-      animation: fadeSlideUp 0.45s ease-out;
+      padding: 1.6rem 2.4rem 2.4rem;
+      animation: riseIn 0.35s ease-out;
     }
 
-    header[data-testid="stHeader"] {
-      background: transparent;
-    }
+    header[data-testid="stHeader"] { background: transparent; }
 
-    /* Sidebar */
+    /* Sidebar: crisp luminous white rail */
     section[data-testid="stSidebar"] {
-      background: linear-gradient(180deg, #0b1020 0%, #070b14 100%);
-      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%) !important;
+      border-right: 1px solid var(--line) !important;
     }
-
-    section[data-testid="stSidebar"] > div {
-      padding-top: 1.35rem;
+    section[data-testid="stSidebar"] * {
+      color: var(--ink);
+    }
+    section[data-testid="stSidebar"] .stCaption,
+    section[data-testid="stSidebar"] small {
+      color: var(--muted) !important;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-
     .brand-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font: 700 21px 'Space Grotesk', sans-serif;
-      color: #ffffff;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+      font: 700 22px 'Space Grotesk', sans-serif;
+      color: #ffffff !important;
+      background: linear-gradient(135deg, var(--cobalt), var(--cyan));
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
     }
-
     .brand-name {
       font: 700 22px 'Space Grotesk', sans-serif;
-      color: #ffffff;
-      letter-spacing: -0.03em;
+      color: var(--ink) !important;
+      line-height: 1.05;
     }
-
     .brand-sub {
       font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.8px;
-      color: var(--accent-2);
+      font-weight: 800;
+      letter-spacing: 1.7px;
       text-transform: uppercase;
-      margin-top: -2px;
+      background: linear-gradient(90deg, var(--cobalt), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    /* Hero Banner */
+    /* Fix Streamlit alerts so they never render as harsh white slabs */
+    div[data-testid="stAlert"] {
+      border-radius: 13px !important;
+      border: 1px solid rgba(37, 99, 235, 0.22) !important;
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.95), rgba(236, 254, 255, 0.95)) !important;
+      color: #0f172a !important;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.06);
+    }
+    div[data-testid="stAlert"] * {
+      color: #0f172a !important;
+    }
+
+    /* Inputs */
+    .stTextInput input, .stTextArea textarea, div[data-baseweb="select"] > div {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1 !important;
+      border-radius: 12px !important;
+    }
+    .stTextInput input:focus, .stTextArea textarea:focus {
+      border-color: var(--cobalt) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+    }
+
+    /* Hero Banner: vivid electric prism with animated orbs */
     .hero {
       position: relative;
       overflow: hidden;
-      border-radius: 24px;
-      padding: 34px 38px;
-      margin: 4px 0 24px;
-      border: 1px solid rgba(125, 211, 252, 0.24);
-      background: linear-gradient(125deg, #0f1b38 0%, #16224a 45%, #1d1b4b 78%, #0e2942 100%);
-      background-size: 200% 200%;
-      animation: auroraDrift 14s ease infinite;
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+      border-radius: 26px;
+      padding: 36px 40px;
+      margin: 2px 0 24px;
+      color: #ffffff;
+      background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 46%, #0891b2 78%, #6d28d9 100%);
+      background-size: 220% 220%;
+      animation: meshShift 12s ease infinite;
+      box-shadow: 0 22px 50px rgba(29, 78, 216, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
-
     .hero::before {
       content: "";
       position: absolute;
-      inset: -60%;
-      background: conic-gradient(from 90deg, transparent, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14), transparent);
-      animation: borderSweep 18s linear infinite;
+      width: 340px;
+      height: 340px;
+      right: -80px;
+      top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.45), transparent 70%);
+      animation: floatGlow 6s ease-in-out infinite;
       pointer-events: none;
     }
-
-    .hero > * {
-      position: relative;
-      z-index: 1;
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      left: 35%;
+      bottom: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.42), transparent 70%);
+      animation: floatGlow 8s ease-in-out infinite reverse;
+      pointer-events: none;
     }
+    .hero > * { position: relative; z-index: 1; }
 
     .hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #67e8f9;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(103, 232, 249, 0.28);
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
     }
-
     .hero h1 {
-      font-size: clamp(28px, 3.4vw, 44px) !important;
-      line-height: 1.12 !important;
+      color: #ffffff !important;
+      font-size: clamp(30px, 3.6vw, 46px) !important;
+      line-height: 1.08 !important;
       margin: 14px 0 10px !important;
       max-width: 780px;
-      background: linear-gradient(95deg, #ffffff 0%, #dbeafe 52%, #a5f3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
     }
-
     .hero p {
-      color: #cbd5e1;
-      font-size: 15px;
-      line-height: 1.68;
-      max-width: 730px;
+      color: rgba(241, 245, 249, 0.94);
+      font-size: 15.5px;
+      line-height: 1.65;
+      max-width: 720px;
       margin: 0;
     }
-
     .hero-status {
       display: inline-flex;
       align-items: center;
       gap: 9px;
       margin-top: 20px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #e2e8f0;
-      background: rgba(6, 11, 24, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       backdrop-filter: blur(10px);
     }
-
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--accent-2);
-      animation: pulseRing 2.2s infinite;
+      background: #34d399;
+      animation: pulseDot 2s infinite;
     }
 
-    /* Metric Cards */
+    /* Metrics */
     .metric-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 19px 21px;
       min-height: 112px;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
-
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--cobalt), var(--cyan), var(--violet));
+    }
     .metric-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--line-glow);
-      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.55);
+      transform: translateY(-4px);
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: 0 16px 34px rgba(37, 99, 235, 0.14);
     }
-
     .metric-label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      color: var(--muted);
     }
-
     .metric-value {
-      font: 700 30px 'Space Grotesk', sans-serif;
-      margin-top: 8px;
-      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      font: 700 31px 'Space Grotesk', sans-serif;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #0f172a, var(--cobalt));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+    .metric-note { font-size: 12px; color: #64748b; margin-top: 2px; }
 
-    .metric-note {
-      color: #64748b;
-      font-size: 11.5px;
-      margin-top: 3px;
-    }
-
-    /* Section Header */
+    /* Section & Tabs */
     .eyebrow {
-      color: var(--accent-2);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cobalt), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
+    .section-head { margin: 24px 0 4px; }
+    .section-caption { color: var(--muted); font-size: 13.5px; margin-bottom: 12px; }
 
-    .section-head {
-      margin: 26px 0 6px;
-    }
-
-    .section-caption {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 10px;
-    }
-
-    /* Tabs */
     div[data-baseweb="tab-list"] {
       gap: 8px;
       padding: 7px;
       border-radius: 16px;
-      background: rgba(12, 18, 34, 0.88);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid var(--line);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
-
     button[data-baseweb="tab"] {
       border-radius: 11px !important;
       padding: 10px 16px !important;
-      color: var(--muted) !important;
+      color: #475569 !important;
       font-weight: 700 !important;
       transition: all 0.2s ease !important;
     }
-
     button[data-baseweb="tab"]:hover {
-      color: #ffffff !important;
-      background: rgba(79, 124, 255, 0.14) !important;
+      color: var(--cobalt) !important;
+      background: rgba(37, 99, 235, 0.08) !important;
     }
-
     button[data-baseweb="tab"][aria-selected="true"] {
       color: #ffffff !important;
-      background: linear-gradient(135deg, var(--accent-1), #3b82f6) !important;
-      box-shadow: 0 6px 20px rgba(79, 124, 255, 0.38) !important;
+      background: linear-gradient(135deg, var(--cobalt), var(--indigo)) !important;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32) !important;
     }
+    div[data-baseweb="tab-highlight"] { display: none; }
 
-    div[data-baseweb="tab-highlight"] {
-      display: none;
-    }
-
-    /* Inputs & Buttons */
-    .stTextInput input, .stTextArea textarea, div[data-baseweb="select"] > div {
-      background-color: #0e1629 !important;
-      color: #f8fafc !important;
-      border: 1px solid var(--line) !important;
-      border-radius: 12px !important;
-    }
-
-    .stTextInput input:focus, .stTextArea textarea:focus {
-      border-color: var(--accent-2) !important;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18) !important;
-    }
-
+    /* Buttons */
     .stButton > button, .stDownloadButton > button {
       border-radius: 12px;
       min-height: 44px;
       font-weight: 700;
-      border: 1px solid var(--line);
-      background: var(--surface-strong);
-      color: var(--ink);
-      transition: all 0.22s ease;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      transition: all 0.2s ease;
     }
-
     .stButton > button:hover, .stDownloadButton > button:hover {
-      transform: translateY(-1px);
-      border-color: var(--accent-2);
-      color: #ffffff;
-      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.16);
+      transform: translateY(-2px);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.14);
     }
-
     .stButton > button[kind="primary"] {
-      background: linear-gradient(135deg, var(--accent-1), #06b6d4);
-      border: none;
-      color: #ffffff;
-      box-shadow: 0 10px 24px rgba(79, 124, 255, 0.32);
+      background: linear-gradient(135deg, var(--cobalt), var(--cyan)) !important;
+      border: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.30);
     }
-
     .stButton > button[kind="primary"]:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.36);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 30px rgba(6, 182, 212, 0.34);
     }
 
-    div[data-testid="stDataFrame"], div[data-testid="stExpander"] {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface);
-    }
-
-    /* Progress Pipeline */
+    /* Pipeline items */
     .progress-item {
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 10px;
-      margin-bottom: 4px;
-      border-radius: 10px;
-      color: var(--muted);
+      margin-bottom: 5px;
+      border-radius: 11px;
       font-size: 12.5px;
-      border: 1px solid transparent;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
     }
-
     .progress-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; background: #ffffff; border: 1px solid #cbd5e1;
     }
-
     .progress-done {
-      color: #ecfdf5;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(52, 211, 153, 0.28);
+      color: #065f46; font-weight: 700;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border-color: #6ee7b7;
     }
-
     .progress-done .progress-icon {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-
-    .sidebar-note {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--line);
-      padding: 12px 14px;
-      border-radius: 13px;
-      color: var(--muted);
-      font-size: 11.5px;
-      line-height: 1.6;
-      margin-top: 10px;
-    }
-
-    .team-card {
-      font-size: 12.5px;
-      line-height: 1.85;
-      color: #cbd5e1;
-    }
-
-    .team-card strong {
-      color: #67e8f9;
+      background: #10b981; color: #ffffff; border-color: #10b981;
     }
 
     .empty-state {
-      background: rgba(12, 18, 34, 0.65);
-      border: 1px dashed rgba(125, 211, 252, 0.3);
-      border-radius: 18px;
-      padding: 36px 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(239,246,255,0.92));
+      border: 1.5px dashed #93c5fd;
+      border-radius: 20px;
+      padding: 38px 24px;
       text-align: center;
-      animation: fadeSlideUp 0.35s ease-out;
     }
-
-    .empty-state-title {
-      font: 700 17px 'Space Grotesk', sans-serif;
-      color: #f8fafc;
-      margin-bottom: 6px;
-    }
-
-    .empty-state-text {
-      color: var(--muted);
-      font-size: 13.5px;
-    }
+    .empty-state-title { font: 700 18px 'Space Grotesk', sans-serif; color: var(--ink); margin-bottom: 6px; }
+    .empty-state-text { color: var(--muted); font-size: 13.5px; }
 
     .result-heading {
       font: 700 16px 'Space Grotesk', sans-serif;
-      color: #e2e8f0;
+      color: var(--ink);
       margin: 20px 0 8px;
-      padding-left: 10px;
-      border-left: 3px solid var(--accent-2);
+      padding-left: 12px;
+      border-left: 4px solid var(--cobalt);
     }
 
+    .sidebar-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 12px 14px;
+      border-radius: 13px;
+      color: #1e3a8a;
+      font-size: 11.5px;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+    .team-card { font-size: 12.5px; line-height: 1.85; color: #334155; }
+    .team-card strong { color: var(--cobalt); }
     .footer {
       border-top: 1px solid var(--line);
-      margin-top: 40px;
-      padding-top: 18px;
-      color: var(--muted);
-      font-size: 12px;
-      text-align: center;
-    }
-
-    @media (max-width: 850px) {
-      .block-container { padding: 1.1rem 1rem 1.6rem; }
-      .hero { padding: 24px 20px; border-radius: 18px; }
-      div[data-baseweb="tab-list"] { overflow-x: auto; flex-wrap: nowrap; }
-      button[data-baseweb="tab"] { white-space: nowrap; font-size: 12px; }
+      margin-top: 40px; padding-top: 18px;
+      color: var(--muted); font-size: 12px; text-align: center;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Keep existing session-state contract unchanged.
 defaults = {
     "papers": [],
     "topic": "",
@@ -510,16 +461,13 @@ def empty_state(title, message):
     )
 
 
-# -----------------------------------------------------------------------------
-# Sidebar
-# -----------------------------------------------------------------------------
 with st.sidebar:
     if os.path.exists(LOGO_PATH):
         st.image(LOGO_PATH, use_container_width=True)
     else:
         st.markdown(
             '<div class="brand-row"><div class="brand-mark">R</div><div>'
-            '<div class="brand-name">ReOrcha</div><div class="brand-sub">Neural Research OS</div>'
+            '<div class="brand-name">ReOrcha</div><div class="brand-sub">Research Intelligence</div>'
             '</div></div>',
             unsafe_allow_html=True,
         )
@@ -607,25 +555,21 @@ papers = st.session_state.papers
 current_topic = st.session_state.topic
 api_ready = bool(os.environ.get("GEMINI_API_KEY"))
 
-# -----------------------------------------------------------------------------
-# Hero Header (No provider/model branding)
-# -----------------------------------------------------------------------------
 if current_topic:
     hero_title = html.escape(current_topic)
     hero_description = "Active research workspace initialized. Synthesize literature, trace timelines, monitor recent releases, and map frontier gaps."
 else:
     hero_title = "Research, synthesized.\nFrontiers, mapped."
-    hero_description = "A futuristic multi-agent research workspace unifying discovery, temporal evolution, publication monitoring, and gap intelligence."
+    hero_description = "A multi-agent research workspace unifying discovery, temporal evolution, publication monitoring, and gap intelligence."
 
 status_label = "Agent Engine Ready" if api_ready else "Workspace Key Required"
 st.markdown(
-    f'<div class="hero"><div class="hero-kicker">✦ REORCHA · AUTONOMOUS RESEARCH OS</div>'
+    f'<div class="hero"><div class="hero-kicker">✦ REORCHA · RESEARCH INTELLIGENCE</div>'
     f'<h1>{hero_title}</h1><p>{hero_description}</p>'
     f'<div class="hero-status"><span class="status-dot"></span>{status_label}</div></div>',
     unsafe_allow_html=True,
 )
 
-# Metrics
 if papers:
     valid_years = [p.get("year") for p in papers if p.get("year")]
     total_citations = sum((p.get("citations") or 0) for p in papers)
@@ -656,7 +600,6 @@ tabs = st.tabs([
     "Final Report",
 ])
 
-# 1. Literature Library
 with tabs[0]:
     st.subheader("Literature discovery")
     st.caption("Curated publication records retrieved from OpenAlex.")
@@ -705,7 +648,6 @@ with tabs[0]:
     else:
         empty_state("Corpus is empty", "Enter a research topic in the sidebar and click Discover research papers.")
 
-# 2. Evolution Tracker
 with tabs[1]:
     st.subheader("Research evolution tracker")
     st.caption("Chronological output density and longitudinal trajectory analysis.")
@@ -715,15 +657,15 @@ with tabs[1]:
             year_counts = year_data.groupby("Year").size().reset_index(name="Papers")
             fig = px.bar(
                 year_counts, x="Year", y="Papers", title="Publication Velocity Timeline",
-                color_discrete_sequence=["#22d3ee"],
+                color_discrete_sequence=["#2563eb"],
             )
             fig.update_layout(
-                plot_bgcolor="#0c1222",
-                paper_bgcolor="#0c1222",
-                font=dict(color="#e2e8f0", family="Plus Jakarta Sans"),
+                plot_bgcolor="#ffffff",
+                paper_bgcolor="#ffffff",
+                font=dict(color="#0f172a", family="Plus Jakarta Sans"),
                 margin=dict(l=14, r=14, t=54, b=14),
-                xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
-                yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+                xaxis=dict(gridcolor="#e2e8f0"),
+                yaxis=dict(gridcolor="#e2e8f0"),
                 xaxis_title="Publication year",
                 yaxis_title="Papers",
             )
@@ -746,7 +688,6 @@ with tabs[1]:
     else:
         empty_state("No timeline generated", "Discover literature first to visualize publication velocity.")
 
-# 3. Research Monitor
 with tabs[2]:
     st.subheader("Research publication monitor")
     st.caption("Detect recent publications beyond your baseline corpus.")
@@ -779,7 +720,6 @@ with tabs[2]:
     elif not papers:
         empty_state("Monitor standing by", "Retrieve a baseline corpus first, then choose a lookback window.")
 
-# 4. Gap Assessment
 with tabs[3]:
     st.subheader("Research gap assessment")
     st.caption("Surface methodological constraints, dataset blind spots, and open questions.")
@@ -801,7 +741,6 @@ with tabs[3]:
     elif not papers:
         empty_state("No corpus to assess", "Retrieve publications to initiate gap analysis.")
 
-# 5. Final Report
 with tabs[4]:
     st.subheader("Research intelligence report")
     st.caption("Compile all completed agent outputs into a structured academic brief.")
