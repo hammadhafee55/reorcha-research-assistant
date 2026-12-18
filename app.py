@@ -16,11 +16,10 @@ from research_backend import (
     search_research_papers,
 )
 
-
 # -----------------------------------------------------------------------------
-# ReOrcha UI — frontend-only refresh.
+# ReOrcha UI — Futuristic Editorial Dark-Glass Refresh
 # Backend imports, function signatures, session-state keys and agent workflows
-# are intentionally kept compatible with the supplied app.py.
+# remain compatible with the existing app.
 # -----------------------------------------------------------------------------
 LOGO_PATH = "assets/reorcha_logo.png"
 
@@ -34,81 +33,451 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
     :root {
-      --ink:#17243b; --muted:#68758a; --line:#e5eaf1; --blue:#3157d5;
-      --blue-dark:#2445b5; --canvas:#f6f8fc; --white:#ffffff;
-      --green:#16845b; --soft-blue:#edf2ff;
+      --bg-0: #060913;
+      --bg-1: #0c1222;
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-strong: #10182b;
+      --surface-hover: rgba(24, 36, 64, 0.88);
+      --line: rgba(148, 163, 184, 0.16);
+      --line-glow: rgba(56, 189, 248, 0.42);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent-1: #4f7cff;
+      --accent-2: #22d3ee;
+      --accent-3: #a855f7;
+      --ok: #34d399;
     }
-    .stApp { background:var(--canvas); color:var(--ink); }
-    html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-    h1,h2,h3,h4 { font-family:'Manrope',sans-serif !important; color:var(--ink); letter-spacing:-.035em; }
-    .block-container { max-width:1440px; padding:2.1rem 2.6rem 2rem; }
-    header[data-testid="stHeader"] { background:transparent; }
-    section[data-testid="stSidebar"] { background:#fff; border-right:1px solid var(--line); }
-    section[data-testid="stSidebar"] > div { padding-top:1.4rem; }
-    .brand-row { display:flex; align-items:center; gap:11px; margin-bottom:5px; }
-    .brand-mark { width:42px; height:42px; display:flex; align-items:center; justify-content:center;
-      border-radius:13px; color:white; font-weight:800; font-size:20px;
-      background:linear-gradient(135deg,#3157d5,#718cf0); box-shadow:0 7px 18px #3157d52b; }
-    .brand-name { font:800 22px 'Manrope',sans-serif; color:#17243b; letter-spacing:-1px; }
-    .brand-sub { color:var(--muted); font-size:11px; margin-top:-3px; }
-    .eyebrow { color:var(--blue); font-size:11px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; }
-    .hero { background:linear-gradient(115deg,#172746 0%,#263f79 58%,#3157d5 100%);
-      border-radius:22px; padding:30px 34px; color:#fff; margin:4px 0 23px; position:relative; overflow:hidden; }
-    .hero:after { content:''; position:absolute; width:260px; height:260px; border:1px solid #ffffff20;
-      border-radius:50%; right:-65px; top:-115px; box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06; }
-    .hero-kicker { color:#c9d5ff; font-size:11px; font-weight:700; letter-spacing:1.7px; text-transform:uppercase; }
-    .hero h1 { color:#fff !important; font-size:clamp(27px,3.2vw,42px); line-height:1.13; margin:10px 0 9px; max-width:760px; }
-    .hero p { color:#e0e7ff; font-size:15px; line-height:1.65; max-width:720px; margin:0; }
-    .hero-status { display:inline-flex; align-items:center; gap:8px; margin-top:19px; padding:7px 11px;
-      border:1px solid #ffffff35; border-radius:30px; color:#f1f4ff; font-size:12px; background:#ffffff12; }
-    .status-dot { width:7px; height:7px; background:#6ee7b7; border-radius:50%; display:inline-block; }
-    .metric-card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:17px 18px; min-height:104px; }
-    .metric-label { color:var(--muted); font-size:12px; font-weight:600; }
-    .metric-value { color:var(--ink); font:800 27px 'Manrope',sans-serif; margin-top:7px; letter-spacing:-1px; }
-    .metric-note { color:#8a95a7; font-size:11px; margin-top:1px; }
-    .section-head { margin:24px 0 8px; }
-    .section-caption { color:var(--muted); font-size:13px; margin-top:-5px; }
-    div[data-baseweb="tab-list"] { gap:7px; padding:6px; background:#edf1f8; border-radius:13px; border:1px solid #e6ebf3; }
-    button[data-baseweb="tab"] { border-radius:9px; padding:10px 14px; color:#68758a; font-weight:700; }
-    button[data-baseweb="tab"][aria-selected="true"] { background:#fff; color:var(--blue); box-shadow:0 2px 8px #17243b12; }
-    div[data-baseweb="tab-highlight"] { display:none; }
-    .stButton>button, .stDownloadButton>button { border-radius:10px; min-height:42px; font-weight:700; border:1px solid #d9e0eb; }
-    .stButton>button[kind="primary"] { background:var(--blue); border-color:var(--blue); color:#fff; }
-    .stButton>button[kind="primary"]:hover { background:var(--blue-dark); border-color:var(--blue-dark); }
-    .stDownloadButton>button { background:#fff; color:var(--ink); }
-    .stDownloadButton>button:hover { border-color:var(--blue); color:var(--blue); }
-    div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-    div[data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:12px; }
-    div[data-testid="stAlert"] { border-radius:11px; }
-    .progress-item { display:flex; align-items:center; gap:10px; padding:8px 0; color:#657187; font-size:12px; }
-    .progress-icon { width:21px; height:21px; border-radius:50%; border:1px solid #cbd3e0; display:flex;
-      align-items:center; justify-content:center; font-size:10px; flex-shrink:0; }
-    .progress-done { color:#1d7655; font-weight:700; }
-    .progress-done .progress-icon { background:#e8f7f0; border-color:#a9dfc5; color:#16845b; }
-    .sidebar-note { background:#f5f7fb; border:1px solid #e7ebf2; padding:12px; border-radius:11px; color:#68758a; font-size:11px; line-height:1.55; }
-    .team-card { font-size:12px; line-height:1.9; color:#536177; }
-    .team-card strong { color:#17243b; }
-    .empty-state { background:#fff; border:1px dashed #cbd5e3; border-radius:15px; padding:30px 22px; text-align:center; }
-    .empty-state-title { font:700 16px 'Manrope',sans-serif; color:#26344c; margin-bottom:5px; }
-    .empty-state-text { color:#7a879a; font-size:13px; }
-    .result-heading { font:800 16px 'Manrope',sans-serif; color:#17243b; margin:18px 0 8px; }
-    .footer { border-top:1px solid var(--line); margin-top:35px; padding-top:17px; color:#8a95a7; font-size:11px; }
-    @media(max-width:850px) {
-      .block-container { padding:1.1rem 1rem 1.5rem; }
-      .hero { padding:24px 21px; border-radius:17px; }
-      .hero p { font-size:13px; }
-      div[data-baseweb="tab-list"] { overflow-x:auto; flex-wrap:nowrap; }
-      button[data-baseweb="tab"] { white-space:nowrap; padding:9px 11px; font-size:12px; }
+
+    @keyframes auroraDrift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+
+    @keyframes borderSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stApp {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(79, 124, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.13), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.12), transparent 42%),
+        var(--bg-0);
+      color: var(--ink);
+    }
+
+    html, body, [class*="css"] {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif !important;
+      color: var(--ink) !important;
+      letter-spacing: -0.025em;
+    }
+
+    .block-container {
+      max-width: 1440px;
+      padding: 1.9rem 2.5rem 2.4rem;
+      animation: fadeSlideUp 0.45s ease-out;
+    }
+
+    header[data-testid="stHeader"] {
+      background: transparent;
+    }
+
+    /* Sidebar */
+    section[data-testid="stSidebar"] {
+      background: linear-gradient(180deg, #0b1020 0%, #070b14 100%);
+      border-right: 1px solid var(--line);
+    }
+
+    section[data-testid="stSidebar"] > div {
+      padding-top: 1.35rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 700 21px 'Space Grotesk', sans-serif;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+    }
+
+    .brand-name {
+      font: 700 22px 'Space Grotesk', sans-serif;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      margin-top: -2px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 34px 38px;
+      margin: 4px 0 24px;
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      background: linear-gradient(125deg, #0f1b38 0%, #16224a 45%, #1d1b4b 78%, #0e2942 100%);
+      background-size: 200% 200%;
+      animation: auroraDrift 14s ease infinite;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background: conic-gradient(from 90deg, transparent, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14), transparent);
+      animation: borderSweep 18s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 3.4vw, 44px) !important;
+      line-height: 1.12 !important;
+      margin: 14px 0 10px !important;
+      max-width: 780px;
+      background: linear-gradient(95deg, #ffffff 0%, #dbeafe 52%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.68;
+      max-width: 730px;
+      margin: 0;
+    }
+
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 20px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(6, 11, 24, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(10px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      animation: pulseRing 2.2s infinite;
+    }
+
+    /* Metric Cards */
+    .metric-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 19px 21px;
+      min-height: 112px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-glow);
+      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.55);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .metric-value {
+      font: 700 30px 'Space Grotesk', sans-serif;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metric-note {
+      color: #64748b;
+      font-size: 11.5px;
+      margin-top: 3px;
+    }
+
+    /* Section Header */
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .section-head {
+      margin: 26px 0 6px;
+    }
+
+    .section-caption {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    /* Tabs */
+    div[data-baseweb="tab-list"] {
+      gap: 8px;
+      padding: 7px;
+      border-radius: 16px;
+      background: rgba(12, 18, 34, 0.88);
+      border: 1px solid var(--line);
+    }
+
+    button[data-baseweb="tab"] {
+      border-radius: 11px !important;
+      padding: 10px 16px !important;
+      color: var(--muted) !important;
+      font-weight: 700 !important;
+      transition: all 0.2s ease !important;
+    }
+
+    button[data-baseweb="tab"]:hover {
+      color: #ffffff !important;
+      background: rgba(79, 124, 255, 0.14) !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, var(--accent-1), #3b82f6) !important;
+      box-shadow: 0 6px 20px rgba(79, 124, 255, 0.38) !important;
+    }
+
+    div[data-baseweb="tab-highlight"] {
+      display: none;
+    }
+
+    /* Inputs & Buttons */
+    .stTextInput input, .stTextArea textarea, div[data-baseweb="select"] > div {
+      background-color: #0e1629 !important;
+      color: #f8fafc !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 12px !important;
+    }
+
+    .stTextInput input:focus, .stTextArea textarea:focus {
+      border-color: var(--accent-2) !important;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18) !important;
+    }
+
+    .stButton > button, .stDownloadButton > button {
+      border-radius: 12px;
+      min-height: 44px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      color: var(--ink);
+      transition: all 0.22s ease;
+    }
+
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-2);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.16);
+    }
+
+    .stButton > button[kind="primary"] {
+      background: linear-gradient(135deg, var(--accent-1), #06b6d4);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(79, 124, 255, 0.32);
+    }
+
+    .stButton > button[kind="primary"]:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.36);
+    }
+
+    div[data-testid="stDataFrame"], div[data-testid="stExpander"] {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    /* Progress Pipeline */
+    .progress-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      border: 1px solid transparent;
+    }
+
+    .progress-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .progress-done {
+      color: #ecfdf5;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .progress-done .progress-icon {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .sidebar-note {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      border-radius: 13px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    .team-card {
+      font-size: 12.5px;
+      line-height: 1.85;
+      color: #cbd5e1;
+    }
+
+    .team-card strong {
+      color: #67e8f9;
+    }
+
+    .empty-state {
+      background: rgba(12, 18, 34, 0.65);
+      border: 1px dashed rgba(125, 211, 252, 0.3);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      animation: fadeSlideUp 0.35s ease-out;
+    }
+
+    .empty-state-title {
+      font: 700 17px 'Space Grotesk', sans-serif;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-text {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .result-heading {
+      font: 700 16px 'Space Grotesk', sans-serif;
+      color: #e2e8f0;
+      margin: 20px 0 8px;
+      padding-left: 10px;
+      border-left: 3px solid var(--accent-2);
+    }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      margin-top: 40px;
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .block-container { padding: 1.1rem 1rem 1.6rem; }
+      .hero { padding: 24px 20px; border-radius: 18px; }
+      div[data-baseweb="tab-list"] { overflow-x: auto; flex-wrap: nowrap; }
+      button[data-baseweb="tab"] { white-space: nowrap; font-size: 12px; }
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-
-# Keep the existing session-state contract unchanged.
+# Keep existing session-state contract unchanged.
 defaults = {
     "papers": [],
     "topic": "",
@@ -142,7 +511,7 @@ def empty_state(title, message):
 
 
 # -----------------------------------------------------------------------------
-# Sidebar: research setup and workflow status
+# Sidebar
 # -----------------------------------------------------------------------------
 with st.sidebar:
     if os.path.exists(LOGO_PATH):
@@ -150,58 +519,60 @@ with st.sidebar:
     else:
         st.markdown(
             '<div class="brand-row"><div class="brand-mark">R</div><div>'
-            '<div class="brand-name">ReOrcha</div><div class="brand-sub">RESEARCH INTELLIGENCE</div>'
+            '<div class="brand-name">ReOrcha</div><div class="brand-sub">Neural Research OS</div>'
             '</div></div>',
             unsafe_allow_html=True,
         )
-    st.markdown("### Research workspace")
-    st.caption("Configure a topic, discover papers, then run the research agents.")
+
+    st.markdown("### Control deck")
+    st.caption("Define a research domain, index papers, and run autonomous agents.")
+
+    if not os.environ.get("GEMINI_API_KEY") and "GEMINI_API_KEY" in st.secrets:
+        os.environ["GEMINI_API_KEY"] = str(st.secrets["GEMINI_API_KEY"]).strip()
 
     if not os.environ.get("GEMINI_API_KEY"):
         user_key = st.text_input(
-            "Gemini API key",
+            "Workspace API key",
             type="password",
-            help="Alternatively, add GEMINI_API_KEY in your app's deployment secrets.",
+            help="Optional session key if not already configured in deployment secrets.",
         )
         if user_key.strip():
             os.environ["GEMINI_API_KEY"] = user_key.strip()
-            st.success("API key added for this session.")
+            st.success("Session key active.")
     else:
-        st.success("Gemini API key detected")
+        st.success("Workspace key configured")
 
     topic = st.text_area(
         "Research topic",
         value=st.session_state.topic,
         placeholder="e.g. Explainable AI in healthcare",
-        height=105,
-        help="Use a focused topic for more relevant literature results.",
+        height=102,
     )
-    paper_limit = st.slider("Maximum papers to retrieve", 10, 50, 20, step=5)
+    paper_limit = st.slider("Paper retrieval cap", 10, 50, 20, step=5)
 
     if st.button("Discover research papers", type="primary", use_container_width=True):
         if not topic.strip():
             st.warning("Please enter a research topic first.")
         else:
             try:
-                with st.spinner("Searching OpenAlex for relevant publications..."):
+                with st.spinner("Indexing publications from OpenAlex..."):
                     papers = search_research_papers(topic.strip(), paper_limit)
                 st.session_state.topic = topic.strip()
                 st.session_state.papers = papers or []
-                # Reset downstream outputs only after a new search succeeds.
                 st.session_state.literature = ""
                 st.session_state.evolution = ""
                 st.session_state.monitor = None
                 st.session_state.gaps = ""
                 st.session_state.report = ""
                 if papers:
-                    st.success(f"Retrieved {len(papers)} papers.")
+                    st.success(f"Indexed {len(papers)} publications.")
                 else:
-                    st.warning("No papers were found. Try a broader topic.")
+                    st.warning("No matching papers found.")
             except Exception as exc:
                 st.error(f"Literature search failed: {exc}")
 
     st.divider()
-    st.markdown("**Workflow progress**")
+    st.markdown("**Pipeline telemetry**")
     progress_steps = [
         ("Literature discovery", bool(st.session_state.papers)),
         ("Literature analysis", bool(st.session_state.literature)),
@@ -222,50 +593,48 @@ with st.sidebar:
     with st.expander("Project & team"):
         st.markdown(
             '<div class="team-card"><strong>ReOrcha</strong><br>'
-            'Autonomous multi-agent research assistant<br><br>'
+            'Autonomous multi-agent research workspace<br><br>'
             '<strong>Team</strong><br>Muhammad Hammad Hafeez<br>Muhammad Ali Raza<br>Muhammad Aqeel<br><br>'
             '<strong>Supervisor</strong><br>Dr. Javed Rashid<br>Associate Professor, University of Okara</div>',
             unsafe_allow_html=True,
         )
     st.markdown(
-        '<div class="sidebar-note">Your research results remain in the current app session. '
-        'Download reports to keep a local copy.</div>',
+        '<div class="sidebar-note">Session outputs stay active while connected. Export reports for permanent archives.</div>',
         unsafe_allow_html=True,
     )
-
 
 papers = st.session_state.papers
 current_topic = st.session_state.topic
 api_ready = bool(os.environ.get("GEMINI_API_KEY"))
 
 # -----------------------------------------------------------------------------
-# Main header
+# Hero Header (No provider/model branding)
 # -----------------------------------------------------------------------------
 if current_topic:
     hero_title = html.escape(current_topic)
-    hero_description = "Your research workspace is ready. Explore the literature, track the field's evolution, monitor new publications and assess research opportunities."
+    hero_description = "Active research workspace initialized. Synthesize literature, trace timelines, monitor recent releases, and map frontier gaps."
 else:
-    hero_title = "Research, connected.\nInsights, uncovered."
-    hero_description = "An intelligent academic research workspace that brings literature discovery, research evolution, publication monitoring and gap assessment into one workflow."
+    hero_title = "Research, synthesized.\nFrontiers, mapped."
+    hero_description = "A futuristic multi-agent research workspace unifying discovery, temporal evolution, publication monitoring, and gap intelligence."
 
-status_label = "Gemini connected" if api_ready else "Gemini API key required for AI analysis"
+status_label = "Agent Engine Ready" if api_ready else "Workspace Key Required"
 st.markdown(
-    f'<div class="hero"><div class="hero-kicker">REORCHA · RESEARCH INTELLIGENCE WORKSPACE</div>'
+    f'<div class="hero"><div class="hero-kicker">✦ REORCHA · AUTONOMOUS RESEARCH OS</div>'
     f'<h1>{hero_title}</h1><p>{hero_description}</p>'
     f'<div class="hero-status"><span class="status-dot"></span>{status_label}</div></div>',
     unsafe_allow_html=True,
 )
 
-# Summary metrics
+# Metrics
 if papers:
     valid_years = [p.get("year") for p in papers if p.get("year")]
     total_citations = sum((p.get("citations") or 0) for p in papers)
     abstract_count = sum(bool(p.get("abstract")) for p in papers)
     metrics = [
-        (str(len(papers)), "Papers discovered", "In your current research library"),
-        (str(len(set(valid_years))), "Publication years", f"{min(valid_years)}–{max(valid_years)}" if valid_years else "Year data unavailable"),
-        (f"{total_citations:,}", "Citations", "Combined citation count"),
-        (str(abstract_count), "Abstracts available", f"Of {len(papers)} retrieved papers"),
+        (str(len(papers)), "Indexed Papers", "Active corpus size"),
+        (str(len(set(valid_years))), "Year Span", f"{min(valid_years)}–{max(valid_years)}" if valid_years else "Unavailable"),
+        (f"{total_citations:,}", "Citations", "Aggregate impact"),
+        (str(abstract_count), "Abstracts", f"Out of {len(papers)} records"),
     ]
     metric_cols = st.columns(4)
     for col, (value, label, note) in zip(metric_cols, metrics):
@@ -276,8 +645,8 @@ if papers:
                 unsafe_allow_html=True,
             )
 
-st.markdown('<div class="section-head"><div class="eyebrow">WORKSPACE</div></div>', unsafe_allow_html=True)
-st.markdown('<div class="section-caption">Move through each stage of your research workflow.</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-head"><div class="eyebrow">INTELLIGENCE MODULES</div></div>', unsafe_allow_html=True)
+st.markdown('<div class="section-caption">Switch across stages to inspect records, synthesize trends, and export reports.</div>', unsafe_allow_html=True)
 
 tabs = st.tabs([
     "Literature Library",
@@ -287,12 +656,10 @@ tabs = st.tabs([
     "Final Report",
 ])
 
-# -----------------------------------------------------------------------------
 # 1. Literature Library
-# -----------------------------------------------------------------------------
 with tabs[0]:
     st.subheader("Literature discovery")
-    st.caption("Search and review academic publications retrieved from OpenAlex.")
+    st.caption("Curated publication records retrieved from OpenAlex.")
     if papers:
         df = pd.DataFrame([
             {
@@ -317,7 +684,7 @@ with tabs[0]:
         with col_agent:
             if st.button("Run literature analysis agent", type="primary", use_container_width=True, key="literature_button"):
                 try:
-                    with st.spinner("The literature agent is analyzing the retrieved papers..."):
+                    with st.spinner("Synthesizing themes and methodologies..."):
                         st.session_state.literature = literature_discovery_agent(current_topic, papers)
                     st.rerun()
                 except Exception as exc:
@@ -333,121 +700,117 @@ with tabs[0]:
                 if index != len(papers):
                     st.divider()
         if st.session_state.literature:
-            st.markdown('<div class="result-heading">Literature analysis</div>', unsafe_allow_html=True)
+            st.markdown('<div class="result-heading">Literature synthesis</div>', unsafe_allow_html=True)
             show_result(st.session_state.literature)
     else:
-        empty_state("Your literature library is empty", "Enter a research topic in the sidebar and select Discover research papers to get started.")
+        empty_state("Corpus is empty", "Enter a research topic in the sidebar and click Discover research papers.")
 
-# -----------------------------------------------------------------------------
-# 2. Research Evolution Tracker
-# -----------------------------------------------------------------------------
+# 2. Evolution Tracker
 with tabs[1]:
     st.subheader("Research evolution tracker")
-    st.caption("Explore publication activity over time and generate an AI-assisted evolution analysis.")
+    st.caption("Chronological output density and longitudinal trajectory analysis.")
     if papers:
         year_data = pd.DataFrame([{"Year": p.get("year")} for p in papers if p.get("year")])
         if not year_data.empty:
             year_counts = year_data.groupby("Year").size().reset_index(name="Papers")
             fig = px.bar(
-                year_counts, x="Year", y="Papers", title="Research publication timeline",
-                color_discrete_sequence=["#3157d5"],
+                year_counts, x="Year", y="Papers", title="Publication Velocity Timeline",
+                color_discrete_sequence=["#22d3ee"],
             )
             fig.update_layout(
-                plot_bgcolor="#ffffff", paper_bgcolor="#ffffff",
-                font=dict(color="#26344c", family="DM Sans"),
-                margin=dict(l=12, r=12, t=55, b=12),
-                xaxis_title="Publication year", yaxis_title="Number of papers",
+                plot_bgcolor="#0c1222",
+                paper_bgcolor="#0c1222",
+                font=dict(color="#e2e8f0", family="Plus Jakarta Sans"),
+                margin=dict(l=14, r=14, t=54, b=14),
+                xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+                yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+                xaxis_title="Publication year",
+                yaxis_title="Papers",
             )
             fig.update_traces(marker_line_width=0)
             st.plotly_chart(fig, use_container_width=True)
         else:
-            st.info("Publication year information is not available for the retrieved papers.")
-        if st.button("Generate research evolution analysis", type="primary", use_container_width=False):
+            st.info("Publication year metadata is unavailable for these records.")
+
+        if st.button("Generate research evolution analysis", type="primary"):
             try:
-                with st.spinner("Tracing how research in this field has evolved..."):
+                with st.spinner("Tracing historical milestones and shifts..."):
                     st.session_state.evolution = research_evolution_agent(current_topic, papers)
                 st.rerun()
             except Exception as exc:
                 st.error(f"Evolution analysis failed: {exc}")
+
         if st.session_state.evolution:
-            st.markdown('<div class="result-heading">Evolution analysis</div>', unsafe_allow_html=True)
+            st.markdown('<div class="result-heading">Evolution trajectory</div>', unsafe_allow_html=True)
             show_result(st.session_state.evolution)
     else:
-        empty_state("No research timeline yet", "Discover literature first. Publication years will be used to build the timeline.")
+        empty_state("No timeline generated", "Discover literature first to visualize publication velocity.")
 
-# -----------------------------------------------------------------------------
 # 3. Research Monitor
-# -----------------------------------------------------------------------------
 with tabs[2]:
     st.subheader("Research publication monitor")
-    st.caption("Check for newer publications related to your current research topic.")
-    days = st.selectbox("Look back over", [30, 90, 180, 365], index=2, format_func=lambda value: f"Last {value} days")
+    st.caption("Detect recent publications beyond your baseline corpus.")
+    days = st.selectbox("Monitoring window", [30, 90, 180, 365], index=2, format_func=lambda v: f"Last {v} days")
     if st.button("Check for new publications", type="primary"):
         if not papers:
-            st.warning("Discover literature first so the monitor has a research topic and baseline.")
+            st.warning("Discover literature first to establish a baseline.")
         else:
             try:
-                with st.spinner("Checking for recent publications..."):
+                with st.spinner("Scanning recent releases..."):
                     st.session_state.monitor = research_monitoring_agent(current_topic, papers, days)
                 st.rerun()
             except Exception as exc:
                 st.error(f"Publication monitoring failed: {exc}")
+
     if st.session_state.monitor:
         result = st.session_state.monitor
         new_papers = result.get("new_papers", [])
-        st.success(f"{len(new_papers)} new publication record(s) found.")
+        st.success(f"{len(new_papers)} new publication record(s) detected.")
         if result.get("analysis"):
             show_result(result["analysis"])
         if new_papers:
-            st.markdown('<div class="result-heading">Newly retrieved publications</div>', unsafe_allow_html=True)
+            st.markdown('<div class="result-heading">Recent publications</div>', unsafe_allow_html=True)
             for paper in new_papers:
                 title = paper.get("title", "Untitled paper")
                 year = paper.get("year") or "Year unavailable"
                 url = paper.get("url")
-                line = f"- **{title}** ({year})"
-                if url:
-                    line += f" — [Open publication]({url})"
+                line = f"- **{title}** ({year})" + (f" — [Open publication]({url})" if url else "")
                 st.markdown(line)
-        else:
-            st.info("No new publication records were returned for this monitoring period.")
     elif not papers:
-        empty_state("Monitoring starts with a topic", "Discover literature first, then choose a monitoring period.")
+        empty_state("Monitor standing by", "Retrieve a baseline corpus first, then choose a lookback window.")
 
-# -----------------------------------------------------------------------------
-# 4. Research Gap Assessment
-# -----------------------------------------------------------------------------
+# 4. Gap Assessment
 with tabs[3]:
     st.subheader("Research gap assessment")
-    st.caption("Identify potential underexplored areas from the retrieved literature.")
-    st.info("Research gaps are AI-generated analytical suggestions. They should be validated against the original literature before claiming novelty.")
+    st.caption("Surface methodological constraints, dataset blind spots, and open questions.")
+    st.info("Suggested gaps are analytical hypotheses and should be verified against primary literature.")
     if st.button("Analyze potential research gaps", type="primary"):
         if not papers:
             st.warning("Discover literature first.")
         else:
             try:
-                with st.spinner("Assessing patterns and potential gaps in the literature..."):
+                with st.spinner("Evaluating limitations and open frontiers..."):
                     st.session_state.gaps = research_gap_agent(current_topic, papers)
                 st.rerun()
             except Exception as exc:
                 st.error(f"Gap assessment failed: {exc}")
+
     if st.session_state.gaps:
-        st.markdown('<div class="result-heading">Research gap analysis</div>', unsafe_allow_html=True)
+        st.markdown('<div class="result-heading">Gap intelligence</div>', unsafe_allow_html=True)
         show_result(st.session_state.gaps)
     elif not papers:
-        empty_state("No literature to assess", "Retrieve research papers to begin identifying potential gaps.")
+        empty_state("No corpus to assess", "Retrieve publications to initiate gap analysis.")
 
-# -----------------------------------------------------------------------------
 # 5. Final Report
-# -----------------------------------------------------------------------------
 with tabs[4]:
     st.subheader("Research intelligence report")
-    st.caption("Combine the available agent outputs into one consolidated research report.")
+    st.caption("Compile all completed agent outputs into a structured academic brief.")
     if st.button("Generate complete research report", type="primary"):
         if not papers:
             st.warning("Discover research papers first.")
         else:
             try:
-                with st.spinner("Compiling the research intelligence report..."):
+                with st.spinner("Compiling consolidated intelligence report..."):
                     st.session_state.report = research_report_agent(
                         current_topic,
                         papers,
@@ -462,7 +825,7 @@ with tabs[4]:
 
     if st.session_state.report:
         filename = safe_filename(current_topic)
-        st.markdown('<div class="result-heading">Export your report</div>', unsafe_allow_html=True)
+        st.markdown('<div class="result-heading">Export suite</div>', unsafe_allow_html=True)
         export_cols = st.columns(4)
         with export_cols[0]:
             docx_bytes = build_docx_bytes(current_topic, st.session_state.report)
@@ -497,11 +860,11 @@ with tabs[4]:
         st.markdown('<div class="result-heading">Report preview</div>', unsafe_allow_html=True)
         show_result(st.session_state.report)
     elif not papers:
-        empty_state("Your final report will appear here", "Discover papers and run the research agents. You can generate a consolidated report at any stage.")
+        empty_state("Report canvas ready", "Discover papers and run modules to compile your final brief.")
     else:
-        st.info("Your paper library is ready. Generate the complete report when you are ready.")
+        st.info("Corpus ready. Generate the complete report whenever you are set.")
 
 st.markdown(
-    '<div class="footer">REORCHA · An agentic AI research assistant · Built for academic research</div>',
+    '<div class="footer">REORCHA · Autonomous Research Intelligence Workspace</div>',
     unsafe_allow_html=True,
 )
